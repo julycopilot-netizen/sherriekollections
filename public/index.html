@@ -1,151 +1,732 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clothes Palette | Pochi Checkout & VR Showroom</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#002060">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Clothes Palette">
-    
-    <!-- Lightweight, High-Performance WebGL VR Panorama Viewer Libraries -->
-    <link rel="stylesheet" href="https://jsdelivr.net"/>
-    <script type="text/javascript" src="https://jsdelivr.net"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shop curated sneakers, streetwear, hoodies and tees from Sherrie Kollections.">
+  <meta name="theme-color" content="#171713">
+  <title>Sherrie Kollections — Sneakers & Streetwear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root {
+      --ink: #171713;
+      --paper: #f1eee6;
+      --cream: #faf8f2;
+      --orange: #e35f32;
+      --lime: #c7ff45;
+      --line: rgba(23, 23, 19, 0.16);
+      --muted: #6e6b62;
+      --display: "Archivo Black", sans-serif;
+      --body: "DM Sans", sans-serif;
+    }
 
-    <script src="https://tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brandPink: '#FFF0F5',
-                        accentPink: '#FF69B4',
-                        navyBlue: '#002060',
-                        charcoalBlack: '#1A1A1A',
-                        pureWhite: '#FFFFFF'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* GPU Accelerated Micro-Interactions */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseBorder {
-            0%, 100% { border-color: rgba(255, 105, 180, 0.3); }
-            50% { border-color: rgba(255, 105, 180, 1); }
-        }
-        .animate-fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .animate-pulse-border { animation: pulseBorder 2.5s infinite ease-in-out; }
-        .stagger-1 { animation-delay: 50ms; }
-        .stagger-2 { animation-delay: 150ms; }
-        .stagger-3 { animation-delay: 250ms; }
-        
-        .catalog-card {
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-        }
-        .catalog-card:hover {
-            transform: translateY(-6px) scale(1.01);
-            box-shadow: 0 20px 25px -5px rgba(0, 32, 96, 0.08);
-        }
-        #vr-viewer {
-            width: 100%;
-            height: 400px;
-            background-color: #002060;
-        }
-    </style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.locked { overflow: hidden; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { color: inherit; }
+    .shell { width: min(1400px, calc(100% - 48px)); margin-inline: auto; }
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    }
+    .announcement {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      padding: 9px 20px;
+      color: var(--paper);
+      background: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .announcement span:last-child { color: var(--lime); }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(241, 238, 230, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .nav {
+      min-height: 78px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links, .nav-actions { display: flex; align-items: center; gap: 24px; }
+    .nav-actions { justify-content: flex-end; }
+    .nav-link {
+      border: 0;
+      background: transparent;
+      padding: 8px 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .nav-link:hover, .nav-link:focus-visible { color: var(--orange); }
+    .brand {
+      font-family: var(--display);
+      font-size: clamp(19px, 2vw, 28px);
+      letter-spacing: -0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .brand em { color: var(--orange); font-style: normal; }
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+    .icon-button:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+    .cart-button { width: auto; padding: 0 15px; border-radius: 99px; gap: 8px; grid-auto-flow: column; }
+    .cart-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 99px;
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .hero { padding: 28px 0 76px; overflow: hidden; }
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(360px, .82fr);
+      min-height: 690px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(36px, 5vw, 78px);
+      overflow: hidden;
+    }
+    .hero-copy::after {
+      content: "SK";
+      position: absolute;
+      right: -3vw;
+      bottom: -8vw;
+      z-index: -1;
+      color: rgba(23, 23, 19, .035);
+      font: 26vw/1 var(--display);
+      letter-spacing: -.12em;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 36px; height: 2px; background: currentColor; }
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font: clamp(64px, 9vw, 142px)/.82 var(--display);
+      letter-spacing: -.095em;
+      text-transform: uppercase;
+    }
+    h1 .outline { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+    .hero-bottom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 28px; margin-top: 58px; }
+    .hero-intro { max-width: 460px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
+    .primary-button {
+      min-height: 52px;
+      padding: 0 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      color: var(--cream);
+      background: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+    .primary-button:hover { color: var(--ink); background: var(--lime); transform: translateY(-3px); }
+    .primary-button svg { transition: transform 180ms ease; }
+    .primary-button:hover svg { transform: translateX(4px); }
+    .hero-media { position: relative; min-height: 690px; background: #d6d0c1; overflow: hidden; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.86) contrast(1.04); }
+    .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 56%, rgba(23,23,19,.48)); }
+    .hero-stamp {
+      position: absolute;
+      left: -55px;
+      top: 48px;
+      z-index: 3;
+      width: 112px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--lime);
+      font: 13px/1.15 var(--display);
+      text-align: center;
+      text-transform: uppercase;
+      transform: rotate(-10deg);
+      box-shadow: 0 14px 30px rgba(23,23,19,.16);
+    }
+    .image-note { position: absolute; right: 24px; bottom: 22px; z-index: 4; color: white; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+
+    .marquee { overflow: hidden; border-block: 1px solid var(--line); background: var(--orange); }
+    .marquee-track { width: max-content; display: flex; animation: marquee 26s linear infinite; }
+    .marquee span { padding: 18px 28px; font: 18px/1 var(--display); text-transform: uppercase; }
+    .marquee span::after { content: "✦"; margin-left: 55px; color: var(--lime); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    .shop { padding: 110px 0 120px; }
+    .section-heading { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 30px; margin-bottom: 42px; }
+    .section-kicker { margin: 0 0 10px; color: var(--orange); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h2 { margin: 0; font: clamp(48px, 6vw, 88px)/.9 var(--display); letter-spacing: -.075em; text-transform: uppercase; }
+    .section-count { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
+    .shop-toolbar {
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 360px);
+      gap: 22px;
+      align-items: center;
+      padding-block: 20px;
+      border-block: 1px solid var(--line);
+      margin-bottom: 32px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-button {
+      min-height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+    .filter-button:hover, .filter-button.active { border-color: var(--ink); color: var(--cream); background: var(--ink); }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-wrap input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      padding: 0 14px 0 44px;
+      color: var(--ink);
+      background: rgba(250,248,242,.55);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--ink); background: var(--cream); }
+    .product-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 42px 18px; }
+    .product-card { grid-column: span 4; min-width: 0; opacity: 0; transform: translateY(24px); animation: reveal .65s cubic-bezier(.2,.8,.2,1) forwards; }
+    .product-card:nth-child(5n + 1), .product-card:nth-child(5n + 4) { grid-column: span 5; }
+    .product-card:nth-child(5n + 2), .product-card:nth-child(5n + 5) { grid-column: span 3; }
+    .product-card:nth-child(5n + 3) { grid-column: span 4; }
+    @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+    .product-image {
+      position: relative;
+      aspect-ratio: 4/4.6;
+      overflow: hidden;
+      background: #ded9ce;
+      cursor: pointer;
+    }
+    .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.16,1,.3,1), filter .4s ease; }
+    .product-card:hover .product-image img { transform: scale(1.055); filter: saturate(1.06); }
+    .product-badge { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 7px 9px; color: var(--ink); background: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .quick-add {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 2;
+      min-height: 46px;
+      border: 0;
+      color: var(--cream);
+      background: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: 200ms ease;
+    }
+    .product-card:hover .quick-add, .quick-add:focus-visible { opacity: 1; transform: translateY(0); }
+    .product-meta { padding-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+    .product-brand { margin: 0 0 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .product-name { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; }
+    .product-price { font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .product-colors { grid-column: 1/-1; color: var(--muted); font-size: 11px; }
+    .empty-state { grid-column: 1/-1; padding: 90px 20px; border: 1px dashed var(--line); text-align: center; }
+    .empty-state h3 { margin: 0 0 8px; font: 28px var(--display); text-transform: uppercase; }
+    .empty-state p { margin: 0; color: var(--muted); }
+
+    .story { background: var(--ink); color: var(--paper); padding: 110px 0; overflow: hidden; }
+    .story-layout { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(50px, 9vw, 140px); align-items: center; }
+    .story-photo { position: relative; }
+    .story-photo::before { content: ""; position: absolute; inset: -18px 18px 18px -18px; border: 1px solid rgba(241,238,230,.28); }
+    .story-photo img { position: relative; width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: grayscale(.25); }
+    .story .section-kicker { color: var(--lime); }
+    .story h2 { max-width: 780px; }
+    .story-copy > p { max-width: 610px; color: #aaa69c; font-size: 17px; line-height: 1.7; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 54px; padding-top: 28px; border-top: 1px solid rgba(241,238,230,.2); }
+    .stat strong { display: block; color: var(--lime); font: 32px var(--display); }
+    .stat span { color: #aaa69c; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .instagram-link { margin-top: 38px; color: var(--paper); border-color: var(--paper); background: transparent; }
+    .instagram-link:hover { color: var(--ink); border-color: var(--lime); }
+
+    footer { padding: 70px 0 28px; background: var(--orange); }
+    .footer-top { display: grid; grid-template-columns: 1.25fr .75fr; gap: 50px; align-items: end; padding-bottom: 56px; border-bottom: 1px solid rgba(23,23,19,.28); }
+    .footer-title { max-width: 840px; margin: 0; font: clamp(48px,7.8vw,118px)/.84 var(--display); letter-spacing: -.085em; text-transform: uppercase; }
+    .footer-actions { display: flex; justify-content: flex-end; }
+    .footer-actions .primary-button { min-width: 220px; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 24px; padding-top: 28px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+    .overlay { position: fixed; inset: 0; z-index: 70; background: rgba(23,23,19,.55); opacity: 0; visibility: hidden; transition: 250ms ease; }
+    .overlay.active { opacity: 1; visibility: visible; }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 80;
+      width: min(460px, 100%);
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--cream);
+      transform: translateX(100%);
+      transition: transform 350ms cubic-bezier(.16,1,.3,1);
+    }
+    .cart-drawer.active { transform: translateX(0); }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
+    .cart-header h3 { margin: 0; font: 25px var(--display); text-transform: uppercase; }
+    .close-button { border: 0; background: transparent; cursor: pointer; }
+    .cart-items { overflow-y: auto; padding: 8px 24px 24px; }
+    .cart-empty { height: 100%; display: grid; place-items: center; color: var(--muted); text-align: center; }
+    .cart-item { display: grid; grid-template-columns: 82px 1fr auto; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .cart-item img { width: 82px; height: 96px; object-fit: cover; }
+    .cart-item h4 { margin: 2px 0 5px; font-size: 14px; }
+    .cart-item p { margin: 0; color: var(--muted); font-size: 12px; }
+    .remove-item { align-self: start; border: 0; border-bottom: 1px solid; padding: 2px 0; background: transparent; font-size: 10px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+    .cart-footer { padding: 22px 24px 28px; border-top: 1px solid var(--line); }
+    .cart-total { display: flex; justify-content: space-between; margin-bottom: 18px; font-weight: 800; }
+    .cart-footer .primary-button { width: 100%; }
+    .cart-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; text-align: center; }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; padding: 13px 18px; color: var(--cream); background: var(--ink); font-size: 12px; font-weight: 700; transform: translate(-50%, 80px); opacity: 0; transition: 250ms ease; }
+    .toast.active { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 1000px) {
+      .nav-links { display: none; }
+      .nav { grid-template-columns: auto 1fr; }
+      .brand { justify-self: start; }
+      .hero-layout { grid-template-columns: 1fr; }
+      .hero-media { min-height: 580px; }
+      .hero-stamp { left: auto; right: 26px; top: -55px; }
+      .product-card, .product-card:nth-child(n) { grid-column: span 6; }
+      .story-layout { grid-template-columns: 1fr 1fr; gap: 50px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 28px, 1400px); }
+      .announcement { justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+      .announcement span:last-child { display: none; }
+      .nav { min-height: 68px; }
+      .nav-actions { gap: 8px; }
+      .instagram-nav { display: none; }
+      .hero { padding-top: 14px; padding-bottom: 52px; }
+      .hero-copy { padding: 34px 24px 40px; }
+      h1 { font-size: clamp(56px, 20vw, 86px); }
+      .hero-bottom { grid-template-columns: 1fr; margin-top: 44px; }
+      .hero-bottom .primary-button { justify-self: start; }
+      .hero-media { min-height: 480px; }
+      .hero-stamp { width: 92px; right: 18px; top: -45px; font-size: 11px; }
+      .shop { padding: 78px 0 88px; }
+      .section-heading { grid-template-columns: 1fr; gap: 10px; }
+      .shop-toolbar { grid-template-columns: 1fr; }
+      .filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+      .filter-button { flex: 0 0 auto; }
+      .product-grid { gap: 30px 12px; }
+      .product-card, .product-card:nth-child(n) { grid-column: span 6; }
+      .product-image { aspect-ratio: 4/5.5; }
+      .quick-add { opacity: 1; transform: none; left: 9px; right: 9px; bottom: 9px; min-height: 40px; }
+      .product-meta { grid-template-columns: 1fr; gap: 4px; }
+      .product-price { grid-row: 3; }
+      .product-colors { grid-column: 1; }
+      .story { padding: 82px 0; }
+      .story-layout { grid-template-columns: 1fr; }
+      .story-photo { width: 86%; }
+      .stats { gap: 10px; }
+      .stat strong { font-size: 24px; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-actions { justify-content: flex-start; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (max-width: 430px) {
+      .brand { font-size: 17px; }
+      .search-toggle { display: none; }
+      h1 { font-size: 53px; }
+      .hero-media { min-height: 410px; }
+      .product-grid { display: block; }
+      .product-card { margin-bottom: 38px; }
+      .product-image { aspect-ratio: 4/4.8; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { padding-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body class="bg-brandPink text-charcoalBlack font-sans min-h-screen relative pb-16 overflow-x-hidden">
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="announcement">
+    <span>Fresh pairs. Nairobi energy. Worldwide attitude.</span>
+    <span>New sneaker drops now live</span>
+  </div>
 
-    <!-- Header Navigation Section -->
-    <header class="bg-navyBlue text-pureWhite sticky top-0 z-50 shadow-md">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex flex-col">
-                <a href="#" class="text-xl font-black tracking-widest">CLOTHES<span class="text-accentPink">PALETTE</span></a>
-                <span class="text-[10px] text-gray-300">Vincent's Jamia Mall Hub • Nairobi CBD</span>
-            </div>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" 
-               class="bg-blue-600 hover:bg-blue-700 text-pureWhite text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                Facebook Page
-            </a>
+  <header class="site-header">
+    <nav class="nav shell" aria-label="Main navigation">
+      <div class="nav-links">
+        <button class="nav-link" data-scroll="shop">Shop</button>
+        <button class="nav-link" data-filter-link="sneakers">Sneakers</button>
+        <button class="nav-link" data-filter-link="apparel">Apparel</button>
+      </div>
+      <a class="brand" href="#top" aria-label="Sherrie Kollections home">Sherrie <em>K.</em></a>
+      <div class="nav-actions">
+        <a class="nav-link instagram-nav" href="https://www.instagram.com/sherrie.kollections/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <button class="icon-button search-toggle" type="button" aria-label="Search products" data-focus-search>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+        </button>
+        <button class="icon-button cart-button" type="button" aria-label="Open shopping bag" data-open-cart>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+          <span class="cart-count" data-cart-count>0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div>
+            <p class="eyebrow">Sneakers first. Always.</p>
+            <h1 id="hero-title">Lace up.<br><span class="outline">Stand out.</span></h1>
+          </div>
+          <div class="hero-bottom">
+            <p class="hero-intro">The freshest Nike, adidas, Jordan and everyday streetwear picks—curated for people who never blend in.</p>
+            <button class="primary-button" type="button" data-scroll="shop">Shop the drop
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+            </button>
+          </div>
         </div>
-    </header>
+        <div class="hero-media">
+          <span class="hero-stamp">85%<br>shoe<br>energy</span>
+          <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1200&q=88" alt="Colorful sneakers worn on a city street" fetchpriority="high">
+          <span class="image-note">Street-ready selection</span>
+        </div>
+      </div>
+    </section>
 
-    <!-- M-Pesa Merchant Payment Sub-Banner -->
-    <div class="bg-gradient-to-r from-red-600 to-amber-600 text-pureWhite text-center py-2 px-4 text-xs font-black shadow-inner">
-        📲 Lipa na M-Pesa Pochi La Biashara: Dial *334# > Send Money > Pochi La Biashara > 0777777777
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Nike</span><span>Jordan</span><span>adidas</span><span>New Balance</span><span>Streetwear</span><span>Fresh drops</span>
+        <span>Nike</span><span>Jordan</span><span>adidas</span><span>New Balance</span><span>Streetwear</span><span>Fresh drops</span>
+      </div>
     </div>
 
-    <!-- VR Virtual Boutique Showroom -->
-    <section class="max-w-6xl mx-auto px-4 pt-6">
-        <div class="bg-pureWhite rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-gray-50/70">
-                <div>
-                    <h2 class="text-base font-black text-navyBlue flex items-center gap-1.5">
-                        <span class="inline-block w-2 h-4 bg-accentPink rounded-sm"></span> 👓 Jamia Mall VR Tour Room
-                    </h2>
-                    <p class="text-[11px] text-gray-400">Drag to rotate 360° or select a room view node.</p>
-                </div>
-                <div class="flex gap-1.5">
-                    <button onclick="switchVRScene('/vr/showroom_main.jpg')" class="bg-navyBlue text-pureWhite text-[10px] font-bold px-2.5 py-1.5 rounded-md hover:bg-accentPink transition">Main Entrance</button>
-                    <button onclick="switchVRScene('/vr/showroom_rack2.jpg')" class="bg-navyBlue text-pureWhite text-[10px] font-bold px-2.5 py-1.5 rounded-md hover:bg-accentPink transition">Premium Racks</button>
-                </div>
-            </div>
-            <div id="vr-viewer" class="relative">
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-pureWhite p-4 text-center z-0 pointer-events-none">
-                    <p class="font-bold text-xs">VR Panorama Image Space Placeholder</p>
-                    <p class="text-[10px] text-gray-300 max-w-xs mt-0.5">Loads 360° panorama assets smoothly when saved inside the "/public/vr/" folder structure.</p>
-                </div>
-            </div>
+    <section class="shop shell" id="shop" aria-labelledby="shop-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">The current rotation</p>
+          <h2 id="shop-title">Pick your pair</h2>
         </div>
-    
+        <p class="section-count"><span data-visible-count>13</span> pieces selected for the collection</p>
+      </div>
 
-    <!-- Interactive Shopping Grid Space -->
-    <main class="max-w-6xl mx-auto px-4 py-6">
-        <div id="offline-toast" class="hidden mb-4 bg-amber-500 text-pureWhite text-xs text-center font-bold py-2 rounded-xl">
-            ⚠️ Operating Offline. Chat Assistant requests require cellular network connectivity.
+      <div class="shop-toolbar">
+        <div class="filters" role="group" aria-label="Filter products">
+          <button class="filter-button active" type="button" data-filter="all">All drops</button>
+          <button class="filter-button" type="button" data-filter="sneakers">Sneakers</button>
+          <button class="filter-button" type="button" data-filter="nike">Nike</button>
+          <button class="filter-button" type="button" data-filter="jordan">Jordan</button>
+          <button class="filter-button" type="button" data-filter="adidas">adidas</button>
+          <button class="filter-button" type="button" data-filter="apparel">Tees + Hoodies</button>
         </div>
+        <label class="search-wrap">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Search collection</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+          <input type="search" placeholder="Search a pair or brand" data-search>
+        </label>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Product 1: Mint Green Blouse -->
-            <div class="catalog-card bg-pureWhite rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col justify-between opacity-0 animate-fade-in-up stagger-1">
-                <div>
-                    <div class="w-full h-44 bg-navyBlue/5 rounded-xl mb-3 overflow-hidden flex items-center justify-center relative group">
-                        <img src="/assets/products/green-blouse.png" alt="Mint Green Blouse" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://unsplash.com'">
-                        <span class="absolute bottom-2 left-2 bg-charcoalBlack/70 text-pureWhite text-[9px] px-1.5 py-0.5 rounded">Golden Bronze Model Representation</span>
-                    </div>
-                    <h3 class="font-bold text-sm text-navyBlue">Mint Green Pleated Blouse</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">Satin blouse featuring detailed pleats and modern long sleeves.</p>
-                </div>
-                <div class="flex justify-between items-center mt-3 pt-2 border-t border-gray-50">
-                    <span class="text-base font-black text-charcoalBlack">KSh 3,000</span>
-                    <button onclick="triggerPochiCheckout('Mint Green Pleated Blouse', 3000)" class="bg-navyBlue text-pureWhite text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-accentPink transition">Order Pochi</button>
-                </div>
-            </div>
+      <div class="product-grid" data-product-grid aria-live="polite"></div>
+    </section>
 
-            <!-- Product 2: Crimson Scarlet Dress -->
-            <div class="catalog-card bg-pureWhite rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col justify-between opacity-0 animate-fade-in-up stagger-2">
-                <div>
-                    <div class="w-full h-44 bg-navyBlue/5 rounded-xl mb-3 overflow-hidden flex items-center justify-center relative group">
-                        <img src="/assets/products/red-dress.png" alt="Crimson Dress" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://unsplash.com'">
-                        <span class="absolute bottom-2 left-2 bg-charcoalBlack/70 text-pureWhite text-[9px] px-1.5 py-0.5 rounded">Rich Umber Model Representation</span>
-                    </div>
-                    <h3 class="font-bold text-sm text-navyBlue">Crimson Scarlet Dress</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">Premium tailored shift cocktail wear tailored for modern fashion styling.</p>
-                </div>
-                <div class="flex justify-between items-center mt-3 pt-2 border-t border-gray-50">
-                    <span class="text-base font-black text-charcoalBlack">KSh 3,000</span>
-                    <button onclick="triggerPochiCheckout('Crimson Scarlet Dress', 3000)" class="bg-navyBlue text-pureWhite text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-accentPink transition">Order Pochi</button>
-                </div>
-            </div>
+    <section class="story" aria-labelledby="story-title">
+      <div class="story-layout shell">
+        <div class="story-photo">
+          <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=1000&q=86" alt="Person wearing sneakers in an urban setting" loading="lazy">
+        </div>
+        <div class="story-copy">
+          <p class="section-kicker">Sherrie Kollections</p>
+          <h2 id="story-title">Built from the ground up.</h2>
+          <p>More than a shoe rack. Sherrie Kollections brings together everyday classics, statement colorways and relaxed streetwear in one sharp edit. Find the pair that moves like you do.</p>
+          <div class="stats" aria-label="Collection highlights">
+            <div class="stat"><strong>85%</strong><span>Shoe focused</span></div>
+            <div class="stat"><strong>13</strong><span>Curated pieces</span></div>
+            <div class="stat"><strong>01</strong><span>Distinct style</span></div>
+          </div>
+          <a class="primary-button instagram-link" href="https://www.instagram.com/sherrie.kollections/" target="_blank" rel="noopener noreferrer">Follow on Instagram
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"></circle></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-            <!-- Product 3: Mauve Pinstripe Shirt -->
-            <div class="catalog-card bg-pureWhite rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col justify-between opacity-0 animate-fade-in-up stagger-3">
-                <div>
-                    <div class="w-full h-44 bg-navyBlue/5 rounded-xl mb-3 overflow-hidden flex items-center justify-center relative group">
+  <footer>
+    <div class="shell">
+      <div class="footer-top">
+        <p class="footer-title">Your next pair is waiting.</p>
+        <div class="footer-actions">
+          <button class="primary-button" type="button" data-scroll="shop">Shop all drops
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year></span> Sherrie Kollections</span>
+        <span>Sneakers · Tees · Hoodies · Nairobi</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="overlay" data-overlay></div>
+  <aside class="cart-drawer" data-cart-drawer aria-label="Shopping bag" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Your rotation</h3>
+      <button class="close-button" type="button" aria-label="Close shopping bag" data-close-cart>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="cart-items" data-cart-items></div>
+    <div class="cart-footer">
+      <div class="cart-total"><span>Estimated total</span><span data-cart-total>KSh 0</span></div>
+      <button class="primary-button" type="button" data-instagram-order>Continue on Instagram
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+      </button>
+      <p class="cart-note">Your item list is copied so you can paste it into a direct message. Final availability and delivery are confirmed on Instagram.</p>
+    </div>
+  </aside>
+  <div class="toast" role="status" aria-live="polite" data-toast>Added to your rotation</div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Air Max Pulse Ember", brand: "Nike", category: "sneakers", price: 12800, colors: "Ember / Bone / Black", badge: "New", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=84" },
+      { id: 2, name: "Forum Low Chalk", brand: "adidas", category: "sneakers", price: 11400, colors: "Chalk White / Gum", badge: "Daily pair", image: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=900&q=84" },
+      { id: 3, name: "Air Jordan 1 Heritage", brand: "Jordan", category: "sneakers", price: 14900, colors: "White / Varsity Red", badge: "Icon", image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=900&q=84" },
+      { id: 4, name: "Dunk Low Sandstone", brand: "Nike", category: "sneakers", price: 12300, colors: "Sand / Sail / Gum", badge: "Trending", image: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=900&q=84" },
+      { id: 5, name: "Campus 00s Ink", brand: "adidas", category: "sneakers", price: 10800, colors: "Ink / Cloud White", badge: "Fresh", image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=900&q=84" },
+      { id: 6, name: "Jordan Mid Royal", brand: "Jordan", category: "sneakers", price: 14200, colors: "Royal / Black / White", badge: "Limited", image: "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=900&q=84" },
+      { id: 7, name: "Air Force 1 Essential", brand: "Nike", category: "sneakers", price: 11900, colors: "Triple White", badge: "Classic", image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=84" },
+      { id: 8, name: "Response Runner Moss", brand: "adidas", category: "sneakers", price: 12600, colors: "Moss / Stone / Cream", badge: "New", image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=900&q=84" },
+      { id: 9, name: "Air Jordan Retro Smoke", brand: "Jordan", category: "sneakers", price: 15700, colors: "Smoke Grey / Black", badge: "Hot pair", image: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=900&q=84" },
+      { id: 10, name: "Court Vision Vintage", brand: "Nike", category: "sneakers", price: 9800, colors: "Sail / Midnight", badge: "Easy wear", image: "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=900&q=84" },
+      { id: 11, name: "574 Street Runner", brand: "New Balance", category: "sneakers", price: 12100, colors: "Grey / Silver / White", badge: "Comfort", image: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=900&q=84" },
+      { id: 12, name: "Heavyweight Logo Tee", brand: "Sherrie K.", category: "apparel", price: 3200, colors: "Off White / Black", badge: "Essential", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=84" },
+      { id: 13, name: "After Hours Hoodie", brand: "Sherrie K.", category: "apparel", price: 5800, colors: "Washed Charcoal", badge: "Streetwear", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=84" }
+    ];
+
+    const state = { filter: "all", query: "", cart: [] };
+    const productGrid = document.querySelector("[data-product-grid]");
+    const visibleCount = document.querySelector("[data-visible-count]");
+    const searchInput = document.querySelector("[data-search]");
+    const cartDrawer = document.querySelector("[data-cart-drawer]");
+    const overlay = document.querySelector("[data-overlay]");
+    const cartItems = document.querySelector("[data-cart-items]");
+    const cartCount = document.querySelector("[data-cart-count]");
+    const cartTotal = document.querySelector("[data-cart-total]");
+    const toast = document.querySelector("[data-toast]");
+    let toastTimer;
+
+    const money = value => `KSh ${value.toLocaleString("en-KE")}`;
+
+    function filteredProducts() {
+      const query = state.query.trim().toLowerCase();
+      return products.filter(product => {
+        const filterMatch = state.filter === "all"
+          || product.category === state.filter
+          || product.brand.toLowerCase() === state.filter;
+        const searchMatch = !query || `${product.name} ${product.brand} ${product.colors}`.toLowerCase().includes(query);
+        return filterMatch && searchMatch;
+      });
+    }
+
+    function renderProducts() {
+      const items = filteredProducts();
+      visibleCount.textContent = items.length;
+      if (!items.length) {
+        productGrid.innerHTML = `<div class="empty-state"><h3>No pair found</h3><p>Try another brand, style or search term.</p></div>`;
+        return;
+      }
+      productGrid.innerHTML = items.map((product, index) => `
+        <article class="product-card" style="animation-delay:${Math.min(index * 65, 450)}ms">
+          <div class="product-image">
+            <span class="product-badge">${product.badge}</span>
+            <img src="${product.image}" alt="${product.name} by ${product.brand}" loading="lazy">
+            <button class="quick-add" type="button" data-add="${product.id}">Add to rotation — ${money(product.price)}</button>
+          </div>
+          <div class="product-meta">
+            <div><p class="product-brand">${product.brand}</p><h3 class="product-name">${product.name}</h3></div>
+            <span class="product-price">${money(product.price)}</span>
+            <span class="product-colors">${product.colors}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("active");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("active"), 2200);
+    }
+
+    function addToCart(productId) {
+      const product = products.find(item => item.id === productId);
+      if (!product) return;
+      state.cart.push(product);
+      renderCart();
+      showToast(`${product.name} added`);
+    }
+
+    function removeFromCart(index) {
+      state.cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartCount.textContent = state.cart.length;
+      cartTotal.textContent = money(state.cart.reduce((total, item) => total + item.price, 0));
+      if (!state.cart.length) {
+        cartItems.innerHTML = `<div class="cart-empty"><div><p>Your rotation is empty.</p><strong>Start with a fresh pair.</strong></div></div>`;
+        return;
+      }
+      cartItems.innerHTML = state.cart.map((item, index) => `
+        <div class="cart-item">
+          <img src="${item.image}" alt="">
+          <div><p>${item.brand}</p><h4>${item.name}</h4><strong>${money(item.price)}</strong></div>
+          <button class="remove-item" type="button" data-remove="${index}">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function openCart() {
+      cartDrawer.classList.add("active");
+      overlay.classList.add("active");
+      cartDrawer.setAttribute("aria-hidden", "false");
+      document.body.classList.add("locked");
+    }
+
+    function closeCart() {
+      cartDrawer.classList.remove("active");
+      overlay.classList.remove("active");
+      cartDrawer.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("locked");
+    }
+
+    function setFilter(filter) {
+      state.filter = filter;
+      document.querySelectorAll("[data-filter]").forEach(button => button.classList.toggle("active", button.dataset.filter === filter));
+      renderProducts();
+      document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.addEventListener("click", event => {
+      const addButton = event.target.closest("[data-add]");
+      const removeButton = event.target.closest("[data-remove]");
+      const filterButton = event.target.closest("[data-filter]");
+      const filterLink = event.target.closest("[data-filter-link]");
+      const scrollButton = event.target.closest("[data-scroll]");
+      if (addButton) addToCart(Number(addButton.dataset.add));
+      if (removeButton) removeFromCart(Number(removeButton.dataset.remove));
+      if (filterButton) setFilter(filterButton.dataset.filter);
+      if (filterLink) setFilter(filterLink.dataset.filterLink);
+      if (scrollButton) document.getElementById(scrollButton.dataset.scroll).scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.querySelector("[data-open-cart]").addEventListener("click", openCart);
+    document.querySelector("[data-close-cart]").addEventListener("click", closeCart);
+    overlay.addEventListener("click", closeCart);
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeCart(); });
+    document.querySelector("[data-focus-search]").addEventListener("click", () => {
+      document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => searchInput.focus(), 550);
+    });
+    searchInput.addEventListener("input", event => { state.query = event.target.value; renderProducts(); });
+    document.querySelector("[data-instagram-order]").addEventListener("click", async () => {
+      if (!state.cart.length) { showToast("Add a pair before checking out"); return; }
+      const lines = state.cart.map(item => `• ${item.brand} ${item.name} — ${money(item.price)}`);
+      const total = state.cart.reduce((sum, item) => sum + item.price, 0);
+      const message = `Hi Sherrie Kollections! I’m interested in:\n${lines.join("\n")}\nEstimated total: ${money(total)}`;
+      try { await navigator.clipboard.writeText(message); showToast("Order list copied — paste it in your DM"); }
+      catch { showToast("Opening Instagram to complete your order"); }
+      window.open("https://www.instagram.com/sherrie.kollections/", "_blank", "noopener,noreferrer");
+    });
+
+    document.querySelector("[data-year]").textContent = new Date().getFullYear();
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
